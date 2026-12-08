@@ -3,7 +3,7 @@
 GPS 设备中台共享协议模块：把（发送端）与（接收端）之间约定的 **protobuf 载荷、数据指标字典、指标值构造/解析工具** 收敛到一处，避免两个项目各自维护重复副本导致协议漂移。
 
 - 仓库远端：`https://github.com/mrlovelybob/gps_mid_common.git`（分支 `main`）
-- 当前状态：共享模块已可独立构建、测试通过；**两个原项目尚未切换到本模块**
+- 当前状态：共享模块已可独立构建、测试通过；两个原项目已于 2026-11-03 切换到本模块（见第 8 节迁移对照表）
 - License：MIT
 
 ## 目录
@@ -460,6 +460,68 @@ git push origin v0.1.0
 ```bash
 go get github.com/mrlovelybob/gps_mid_common@v0.1.0
 ```
+
+---
+
+## 8. 原项目迁移对照表
+
+两个原项目已于 2026-11-03 完成切换，均通过 `require + replace` 本地路径引用本模块（上线发布前请按第 7 节替换为正式 tag）。
+
+### GPS-TcpServer-1（发送端）
+
+| 迁移前（本地副本） | 迁移后（共享模块） |
+| --- | --- |
+| `proto/device_transport.proto` + `proto/pb/*.pb.go` + `proto/pb.sh` | `pb` 包（本地目录整体删除） |
+| `kafka/models.go` 的 `DeviceDataDict` / `DictItem` | `dict.DeviceDataDict` / `dict.DictItem` / `dict.Metric*` 常量 |
+| `kafka/models.go` 的 `NewRawMetric` / `toValue` | `metric.NewRawMetric` |
+| `kafka.WifiInfo` / `kafka.CellTower` | `metric.WifiInfo` / `metric.CellTower` |
+| `kafka.DevicePayload` / `kafka.RawMetric` 别名 | 直接使用 `pb.DevicePayload` / `pb.RawMetric` |
+| 业务代码 49 处硬编码指标 ID（如 `10015`） | `dict.MetricXxx` 具名常量 |
+| `kafka/producer.go` 的 `SendDevicePayload(*DevicePayload)` | 形参改为 `*pb.DevicePayload` |
+
+行为差异说明：本地 `NewRawMetric` 对未知 ID 会产出 `Id=0`（且误用 `logger.Debug` 做格式化），共享模块统一为 `Id=dictID` 且不校验字典。现有 49 处调用全部命中字典，线上行为不变。
+
+### GPS-Handler-Service-1（接收端）
+
+| 迁移前（本地副本） | 迁移后（共享模块） |
+| --- | --- |
+| `internal/proto/`（proto + pb.go + pb.sh） | `pb` 包（本地目录整体删除） |
+| `internal/domain/dict.go`（全库无引用的死数据） | 删除，字典以 `dict` 包为准 |
+| `internal/domain/message.go` 的 `WifiInfo` / `CellTower` / `RawMetric` 别名 | 删除（重复定义/死代码）；`DevicePayload` 别名改指共享 `pb` |
+| `internal/service/extract/parse_metrics.go`（`MetricsIndex` 全套） | `metric.MetricsIndex` / `metric.NewMetricsIndex` |
+| `extractor.go` 的 `parseWifiInfos` / `parseCellTowersDTO` / `unwrapValue` / `getStruct*`（6 个私有函数） | `metric.ParseWifiInfos` / `metric.ParseCellTowers` |
+| `extractor.go` 30 处 + `notice/processor.go` 1 处硬编码 ID | `dict.MetricXxx` 具名常量 |
+
+字段名适配：共享 `metric.WifiInfo{RSSI}` / `metric.CellTower{MCC,MNC,LAC,RSSI}` 与业务 `dto.WifiInfo{Rssi}` / `dto.CellTowers{Mcc,Mnc,Lac,Rssi}` 命名不同，`extract` 层新增 `toDtoWifiInfos` / `toDtoCellTowers` 两个转换函数，下游 LBS 代码零改动。
+
+命名冲突：项目内 `internal/metrics`（性能计数器）与共享 `metric` 名字相近，processor 统一以别名 `commonmetric` 引入共享包。
+
+### 依赖与版本
+
+两个项目均执行了 `go 1.26.5 → 1.27`、`google.golang.org/protobuf v1.36.11 → v1.36.12`，并在 `go.mod` 增加：
+
+```
+require github.com/mrlovelybob/gps_mid_common v0.0.0
+
+replace github.com/mrlovelybob/gps_mid_common => ../gps_mid_common
+```
+
+### 回归验证（2026-11-03）
+
+- 两项目 `go build ./...` / `go vet ./...` 通过；新增回归用例全过：TcpServer `handler/payload_migration_test.go`（4 个）、Handler `internal/service/extract/extractor_test.go`（3 个）
+- TcpServer 存在 10 个与 Redis / 文件传输相关的**预存失败**，迁移前后失败集合完全一致（已在原始 HEAD 用 git worktree 复跑比对），与本次切换无关
+- wire 兼容：两侧 proto 的 message、字段编号、`json_name` 与共享模块逐字一致，Kafka 二进制消息格式不变
+
+---
+
+## 9. 设计约定与兼容性
+
+- **wire 格式冻结**：`DevicePayload` / `RawMetric` 的字段编号与 `json_name` 不可变更，Kafka 上已有二进制消息依赖
+- **常量优先**：业务代码一律使用 `dict.MetricXxx`，禁止硬编码数字 ID
+- **`metric` 不依赖 `dict`**：字典增删不影响库编译，指标 ID 由调用方传入
+- **数组指标字段名**：`WifiInfo.RSSI` / `CellTower.RSSI` 全大写；接收端到 dto 的转换收敛在 Handler 的 `extract` 层
+- **`DeviceDataDict` 只读**：并发读安全，运行时请勿写入或替换
+- **升级 proto 流程**：改 `proto/device_transport.proto` → `./scripts/gen_pb.sh` 重新生成 → 按 README 第 6 节验证 → 两个业务项目 `go mod tidy` 后全量回归
 
 ---
 
