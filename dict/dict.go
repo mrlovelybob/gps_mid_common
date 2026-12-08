@@ -41,6 +41,10 @@ const (
 // 音频类指标 ID。
 const (
 	MetricClientAppID = 10200 // 客户端唯一 ID
+
+	MetricDeviceVoiceUrl    = 10900 // 音频 mp3 上传地址
+	MetricDeviceVoiceSecond = 10901 // 音频时长（秒）
+	MetricDeviceVoiceIsHd   = 10902 // 音频是否高清（0:标清 1:高清）
 )
 
 // 告警与事件类指标 ID。
@@ -89,7 +93,10 @@ var DeviceDataDict = map[int]DictItem{
 	MetricICCID:           {ID: MetricICCID, Name: "ICCID", Category: "状态", DataType: "string", Unit: "", Var: "iccid", Desc: "ICCID"},
 
 	// 音频类
-	MetricClientAppID: {ID: MetricClientAppID, Name: "客户端唯一ID", Category: "音频", DataType: "string", Unit: "", Var: "clientAppId", Desc: "用户设备通知App拨打音频"},
+	MetricClientAppID:       {ID: MetricClientAppID, Name: "客户端唯一ID", Category: "音频", DataType: "string", Unit: "", Var: "clientAppId", Desc: "用户设备通知App拨打音频"},
+	MetricDeviceVoiceUrl:    {ID: MetricDeviceVoiceUrl, Name: "音频地址", Category: "音频", DataType: "string", Unit: "", Var: "deviceVoiceUrl", Desc: "音频上传地址"},
+	MetricDeviceVoiceSecond: {ID: MetricDeviceVoiceSecond, Name: "音频时长", Category: "音频", DataType: "int32", Unit: "s", Var: "deviceVoiceSecond", Desc: "本次上传音频的实际时长（秒）"},
+	MetricDeviceVoiceIsHd:   {ID: MetricDeviceVoiceIsHd, Name: "音频高清", Category: "音频", DataType: "int32", Unit: "", Var: "deviceVoiceIsHd", Desc: "音频是否高清 (0:标清, 1:高清)"},
 
 	// 告警与事件类
 	MetricAlarmSos:      {ID: MetricAlarmSos, Name: "紧急告警", Category: "告警与事件", DataType: "int32", Unit: "", Var: "alarm_sos", Desc: "SOS 紧急求助告警"},

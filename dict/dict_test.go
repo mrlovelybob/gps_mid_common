@@ -11,7 +11,7 @@ var allMetricIDs = []int{
 	MetricAltitude, MetricDirection, MetricChargeStatus, MetricHasGps, MetricHasBeidou,
 	MetricHasLocation, MetricAudioMode, MetricStepCount, MetricSatelliteCount,
 	MetricDeviceState, MetricHardwareVersion, MetricFirmwareVersion, MetricICCID,
-	MetricClientAppID,
+	MetricClientAppID, MetricDeviceVoiceUrl, MetricDeviceVoiceSecond, MetricDeviceVoiceIsHd,
 	MetricAlarmSos, MetricAlarmSpeed, MetricAlarmLowPower, MetricAlarmShake,
 	MetricAlarmLight, MetricAlarmMove, MetricAlarmSide, MetricAlarmFall,
 	MetricWifiCount, MetricCellCount, MetricSignalStrength, MetricWifiInfos, MetricCellTowers,
