@@ -1,4 +1,4 @@
-package common
+package storage
 
 // 存储类型
 const (

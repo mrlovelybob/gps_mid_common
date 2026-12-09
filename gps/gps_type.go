@@ -1,4 +1,4 @@
-package common
+package gps
 
 // GPS Type
 const (

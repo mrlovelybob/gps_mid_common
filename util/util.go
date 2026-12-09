@@ -1,4 +1,10 @@
-package common
+package util
+
+import (
+	"math"
+
+	"github.com/spf13/cast"
+)
 
 // Keep6Decimals 保留浮点数小数点后 6 位（四舍五入）
 func Keep6Decimals(val float64) float64 {

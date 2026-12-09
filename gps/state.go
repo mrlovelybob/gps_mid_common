@@ -1,4 +1,4 @@
-package common
+package gps
 
 // 设备模式
 const (

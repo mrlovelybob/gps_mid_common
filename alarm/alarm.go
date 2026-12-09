@@ -1,4 +1,4 @@
-package common
+package alarm
 
 // 告警类型
 const (

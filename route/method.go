@@ -1,4 +1,4 @@
-package common
+package route
 
 // Method 路由常量  数据路由
 const (
