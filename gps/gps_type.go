@@ -12,13 +12,13 @@ const (
 // 根据GPS类型获取描述
 func GetGpsTypeDesc(gpsType int) string {
 	switch gpsType {
-	case 1:
+	case GPS:
 		return "GPS"
-	case 2:
+	case WIFI:
 		return "WIFI定位"
-	case 3:
+	case LBS:
 		return "基站定位"
-	case 4:
+	case FLS:
 		return "GPS+WIFI融合定位"
 	default:
 		return "UNKNOWN"
