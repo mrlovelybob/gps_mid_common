@@ -37,3 +37,21 @@ const (
 	D_DEVICE_STATUS_OFFLINE = 2 // 离线 -> offline
 	D_DEVICE_STATUS_STANDBY = 3 // 待机 -> offline_heartbeat
 )
+
+// GetDeviceStateDesc 获取设备状态描述
+func GetDeviceStateDesc(state int) string {
+	switch state {
+	case deviceStateOnline:
+		return "在线"
+	case deviceStateOffline:
+		return "离线"
+	case deviceStateOfflineHeartbeat:
+		return "待机"
+	case deviceStateRegister:
+		return "注册"
+	case deviceStateAuth:
+		return "鉴权"
+	default:
+		return "未知"
+	}
+}
