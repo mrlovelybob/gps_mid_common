@@ -41,15 +41,15 @@ const (
 // GetDeviceStateDesc 获取设备状态描述
 func GetDeviceStateDesc(state int) string {
 	switch state {
-	case deviceStateOnline:
+	case D_deviceStateOnline:
 		return "在线"
-	case deviceStateOffline:
+	case D_deviceStateOffline:
 		return "离线"
-	case deviceStateOfflineHeartbeat:
+	case D_deviceStateOfflineHeartbeat:
 		return "待机"
-	case deviceStateRegister:
+	case D_deviceStateRegister:
 		return "注册"
-	case deviceStateAuth:
+	case D_deviceStateAuth:
 		return "鉴权"
 	default:
 		return "未知"
