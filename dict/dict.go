@@ -36,6 +36,7 @@ const (
 	MetricHardwareVersion = 10016 // 硬件版本
 	MetricFirmwareVersion = 10017 // 固件版本
 	MetricICCID           = 10018 // ICCID
+	MetricMileage         = 10019 // Mileage 里程
 )
 
 // 音频类指标 ID。
@@ -91,6 +92,7 @@ var DeviceDataDict = map[int]DictItem{
 	MetricHardwareVersion: {ID: MetricHardwareVersion, Name: "硬件版本", Category: "状态", DataType: "string", Unit: "", Var: "hardware_version", Desc: "硬件版本"},
 	MetricFirmwareVersion: {ID: MetricFirmwareVersion, Name: "固件版本", Category: "状态", DataType: "string", Unit: "", Var: "firmware_version", Desc: "固件版本"},
 	MetricICCID:           {ID: MetricICCID, Name: "ICCID", Category: "状态", DataType: "string", Unit: "", Var: "iccid", Desc: "ICCID"},
+	MetricMileage:         {ID: MetricMileage, Name: "Mileage", Category: "基础", DataType: "int32", Unit: "km", Var: "mileage", Desc: "里程数"},
 
 	// 音频类
 	MetricClientAppID:       {ID: MetricClientAppID, Name: "客户端唯一ID", Category: "音频", DataType: "string", Unit: "", Var: "clientAppId", Desc: "用户设备通知App拨打音频"},
